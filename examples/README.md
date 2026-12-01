@@ -13,11 +13,12 @@
 
 ## 1. three_layer — 三层架构最小示例
 
-只用三个公共头文件，只链接三个公共库：
+使用四个公共头文件，链接三层公共库和Traffic特征插件，共四个公共目标。
 
 - `ktag_capture.h` / `libktag_capture.so`
 - `ktag_feature.h` / `libktag_feature.so`
 - `ktag_inference.h` / `libktag_inference.so`
+- `ktag_traffic_features.h` / `plugins/libktag_traffic_features.so`
 
 ### 构建
 
@@ -31,12 +32,12 @@ sh /opt/KTAG/build.sh
 /opt/KTAG/output/ktag_three_layer_example MODEL_PACKAGE_DIR INPUT.pcap
 ```
 
-其中 `MODEL_PACKAGE_DIR` 是一个 Schema-bound 模型包目录，由训练脚本或模型升级工具生成，内含 `manifest.json`、`scaler.json` 和 `model.onnx`。如果你还没有模型包，可以先通过 `/opt/KTAG/tools/model_package/upgrade_legacy_model.py` 将旧模型转为新格式，或通过 `/opt/KTAG/tools/demo/python/training.py` 训练一个新模型。
+其中 `MODEL_PACKAGE_DIR` 是一个 Schema-bound 模型包目录，由训练脚本或模型包转换工具生成，内含 `manifest.json`、`scaler.json` 和 `model.onnx`。如果你还没有模型包，可以通过 `/opt/KTAG/tools/model_package/create_legacy_package.py --config /path/to/legacy_config.yaml --output /path/to/model_package` 将旧ONNX/Scaler按原配置转换为模型包，或通过 `/opt/KTAG/tools/demo/python/training.py` 训练一个新模型。
 
 ### 代码要点
 
 - 通过 `ktag_feature_schema_create_legacy_v1()` 创建 Legacy Schema（354 维）
-- 通过 `ktag_feature_registry_register_legacy_builtins()` 注册 4 个内置 Provider
+- 通过 `ktag_traffic_features_register()` 注册Traffic插件提供的11个内置Provider；插件内部使用 `ktag_feature_registry_register()` 完成各Provider注册
 - 通过 `ktag_domain_store_create()` 创建 Domain Store（DNS 反查缓存）
 - 使用 `KTAG_FEATURE_LIFECYCLE_LEGACY_COMPAT` 生命周期模式，兼容旧 351 维模型
 - 主循环：`ktag_capture_next` → `ktag_feature_process_packet` → `ktag_inference_predict`
@@ -103,11 +104,12 @@ pipeline:
 
 ## 4. external_consumer — 仓外 CMake 集成
 
-这个最小工程模拟客户在 KTAG 源码树之外使用安装包。它只执行 `find_package(KTAG CONFIG REQUIRED)`，只链接以下三个公共目标：
+这个最小工程模拟客户在 KTAG 源码树之外使用安装包。它执行 `find_package(KTAG CONFIG REQUIRED)`，链接以下四个公共目标。
 
 - `KTAG::capture`
 - `KTAG::feature`
 - `KTAG::inference`
+- `KTAG::traffic_features`
 
 它复用 `examples/three_layer/three_layer_example.c`，但不会读取仓库的 include 目录，也不会链接构建树中的 target。
 
@@ -127,10 +129,10 @@ cmake --build /tmp/ktag-external-consumer-build --parallel 4
 ### 运行
 
 ```bash
-LD_LIBRARY_PATH=/tmp/ktag-stage/lib/KTAG_APPID:$LD_LIBRARY_PATH \
+LD_LIBRARY_PATH=/tmp/ktag-stage/lib/KTAG_APPID:/tmp/ktag-stage/lib/KTAG_APPID/plugins:$LD_LIBRARY_PATH \
   /tmp/ktag-external-consumer-build/ktag_external_consumer \
   /path/to/model_package \
   /path/to/input.pcap
 ```
 
-配置、编译和运行全部成功，表示公共头文件、三个共享库和 CMake package targets 可以脱离 KTAG 构建树使用。
+配置、编译和运行全部成功，表示示例使用的四个公共头文件、三层共享库及Traffic特征插件，以及对应的四个CMake公共目标可以脱离KTAG构建树使用。

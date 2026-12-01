@@ -55,8 +55,10 @@ python3 -m pip install -r /opt/KTAG/tools/demo/python/packages.txt
 | `func_demo_inference_session.cpp` | 历史 Demo 调度的公共推理桥接：真实 ONNX 推理、过滤后源记录对齐、标准化及错误处理 |
 | `func_proxy_features.cpp` | 代理特征插件：Sequence/Burst、TCP Signature、QUIC |
 | `func_demo_pipeline.cpp` | demo Pipeline：配置解析、队列容量与背压、Schema CSV/预测输出契约、插件加载与卸载、冻结 Schema 保护 |
-| `compile_ktag_public_headers.c` | 6 个公共头文件可独立编译 |
+| `compile_ktag_public_headers.c` | 同一C编译单元显式包含7个头文件，检查组合使用时的C兼容性 |
 | `GetProductVer.cpp` | 产品版本查询接口 |
+
+上述7个是该测试显式包含的头文件数，不是全部公共头文件数；include目录当前共有11个头文件。此测试不等同于对每个头文件分别进行独立编译检查。
 
 ### 3.2 构建与运行
 

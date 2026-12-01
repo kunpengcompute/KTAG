@@ -12,15 +12,17 @@ KTAG采用Capture、Feature、Inference三层架构，对IPv4/IPv6 TCP、UDP
 
 KTAG提供两套正式特征契约。
 
-| 用途 | 配置示例 | Schema | Schema数值 | 模型输入 |
-|---|---|---|---:|---:|
-| 应用分类 | /opt/KTAG/tools/demo/config.yaml | ktag_legacy_v1 v1 | 354 | 351 |
-| 代理分类 | /opt/KTAG/tools/demo/proxy_config.yaml | ktag_proxy_v1 v1 | 619 | 619 |
+本文统一使用以下数量口径。Schema数值数是所有Feature Descriptor维度的总和；模型输入数是按当前配置选择后送入模型的数值数；Schema CSV总列数是12个元数据列与Schema数值数之和。Feature Descriptor数量另行统计，不能与Schema数值数混用。
 
-应用Schema保留原354维契约。训练时排除 `legacy.flow_id`、
+| 用途 | 配置示例 | Schema | Schema数值数 | 模型输入数 | Schema CSV总列数 |
+|---|---|---|---:|---:|---:|
+| 应用分类 | /opt/KTAG/tools/demo/config.yaml | ktag_legacy_v1 v1 | 354 | 351 | 366 |
+| 代理分类 | /opt/KTAG/tools/demo/proxy_config.yaml | ktag_proxy_v1 v1 | 619 | 619 | 631 |
+
+应用Schema保留原有354个Schema数值的契约。训练时排除 `legacy.flow_id`、
 `network.src_ip` 和 `network.dst_ip`，所以随机森林实际接收351个数值。代理
-Schema已在组合阶段排除这三个Feature，并在351维通用特征基础上增加268维
-代理专用特征，因此Schema和模型输入均为619个数值。
+Schema已在组合阶段排除这三个Feature，并在351个通用特征数值基础上增加268个
+代理专用特征数值，因此Schema和模型输入均为619个数值。
 
 `proxy_config.yaml` 是可运行的两分类示例：标签0为VMess/WebSocket/TLS，标签1为VMess/XHTTP(H2)/TLS。若要识别普通流量或其余代理形态，必须把对应流量作为独立外层数据组参与训练；KTAG不在模型之前提供自动判断“普通流/VPN流”的规则引擎。
 
@@ -35,7 +37,7 @@ PPTP、L2TP、IPsec等传统隧道VPN。
 AAAA记录可写入双栈Domain Store，用于相应流的域名关联。
 
 IPv6地址只作为Flow Key、CSV/推理元数据和审计信息。正式代理Schema不输入源、
-目的IP；应用 `ktag_legacy_v1` 为保持354维兼容，在IPv6流中把两个Legacy IP
+目的IP；应用 `ktag_legacy_v1` 为保持354个Schema数值的契约兼容，在IPv6流中把两个Legacy IP
 Feature填0，真实IPv6地址仍保存在 `meta.*` 中。
 
 ## 代理专用特征与 QUIC 范围
@@ -177,7 +179,6 @@ evaluation_data_paths:
 可能虚高。IPv4、IPv6的同类数据可置于同一个内层列表；仅含单一地址族也可训练，
 但另一个地址族将未经验证。
 
-
 同一CSV同时出现在训练集和评估集会阻止训练。训练集和评估集出现相同服务器地址
 只会产生告警并继续执行，因为单靠CSV无法可靠判断NAT、负载均衡或双栈地址是否
 属于同一物理服务器；这类重叠可能使评估结果高估跨服务器泛化能力，需要数据提供方
@@ -260,8 +261,8 @@ pipeline:
 columns_to_remove: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 ```
 
-不要把622维Traffic与Proxy Feature全集当作正式代理Schema。622只表示可选择
-全集；正式 `ktag_proxy_v1` 固定为619维。
+不要把包含622个数值的Traffic与Proxy Feature全集当作正式代理Schema。622只表示可选择
+全集的数值数；正式 `ktag_proxy_v1` 固定为619个Schema数值。
 
 ### 路径解析规则
 
@@ -667,7 +668,7 @@ export对当前Shell及后续子进程立即生效；需要持久化时将export
 
 ### 回答
 
-619是Schema特征数。Schema CSV还包含12个 `meta.*` 列，因此总列数应为631；应用CSV对应为12 + 354 = 366列。
+619是Schema数值数，对应118个Feature Descriptor。Schema CSV还包含12个 `meta.*` 列，因此总列数应为631；应用CSV对应为12 + 354 = 366列。
 
 ## 训练提示旧 CSV 不含 `meta.ip_version`，是否会阻止训练？
 

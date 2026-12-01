@@ -44,7 +44,7 @@ KTAG用于对网络流量组流、提取特征并执行模型分类，功能范�
 | Linux/AArch64、Bash | 在配套平台构建；脚本使用Bash语法 | uname -m、bash --version |
 | Git | 获取源码时必需 | git --version |
 | GCC/G++、Make | 编译器需支持C++17；配套表为GCC 10.3.1 | gcc --version、g++ --version、make --version |
-| CMake | 3.16.3或更高版本 | cmake --version |
+| CMake | 3.16.3 | cmake --version |
 | xmllint | 读取仓库根目录的 dependence.xml | xmllint --version |
 | RPM/Yum、libpcap开发包 | 脚本用RPM检查，缺失时调用Yum安装 | rpm -q libpcap libpcap-devel |
 | Python 3及pip | 训练、评估时必需；依赖以 tools/demo/python/packages.txt 为准 | python3 --version、python3 -m pip --version |
@@ -106,7 +106,7 @@ cd /opt/KTAG
 
 ### 安装ONNX Runtime
 
-1. 下载Linux/AArch64预编译包 [onnxruntime](https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-linux-aarch64-1.22.0.tgz)。
+1. 下载Linux/AArch64预编译包 onnxruntime-linux-aarch64-1.22.0.tgz（如有需要，请提issue获取）。
 
 2. 将下载好的预编译包放在 `/opt/KTAG/util/` 目录下，然后执行以下命令。
 
@@ -128,8 +128,6 @@ cd /opt/KTAG
    预期头文件检查退出码为0，库文件存在，输出路径为 `/opt/KTAG/util/onnxruntime-linux-aarch64-1.22.0`。
 
 `ONNXRUNTIME_HOME` 指向解压后的ONNX Runtime根目录。未设置时，构建默认查找仓库的 `util/onnxruntime-linux-aarch64-1.22.0`；安装在其他位置时必须设置。`LD_LIBRARY_PATH` 供动态链接器定位运行库。
-
-上面的export立即作用于当前Shell及其子进程，新终端需重新执行。若需持久化，可将同样的两条export写入 `~/.bashrc`，执行 `source ~/.bashrc` 后用 `printf` 和 `ldd output/ktag_demo` 验证。版本1.22.0的获取入口见[官方发布页](https://github.com/microsoft/onnxruntime/releases/tag/v1.22.0)；本指南未声明相近版本的替换兼容性。
 
 <a id="配置-python-环境"></a>
 
