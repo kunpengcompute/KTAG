@@ -57,6 +57,20 @@ def generate(output):
         for mode in range(32):
             (corpus / f"api-{group}-{mode:02}").write_bytes(
                 bytes([group, mode, ((mode * 8) & 255) | (mode % 4), 0, 0, 0, 0, 0]))
+    # Packet kind and transport must vary independently. The original diagonal
+    # seeds routed TLS into UDP and QUIC into TCP, missing both deep parsers.
+    for control in (1, 17):
+        for kind in range(8):
+            for transport in range(4):
+                for variant in range(4):
+                    mode = (variant << 6) | (kind << 3) | transport
+                    (corpus / f"packet-{control}-{kind}-{transport}-{variant}").write_bytes(
+                        bytes([5, control, mode, 0, 0, 0, 0, 0]))
+    for control in (0x21, 0x41, 0x61):
+        for mode in (0, 25, 42):
+            (corpus / f"link-{control}-{mode}").write_bytes(bytes([5, control, mode, 0, 1, 0, 0, 0]))
+    for variant in range(64):
+        (corpus / f"contract-{variant:02}").write_bytes(bytes([4, variant, 3, 1, 2, 3, 4, 5]))
 
 
 if __name__ == "__main__":

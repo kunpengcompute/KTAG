@@ -63,11 +63,17 @@ inline ktag_feature_descriptor descriptor(const char *id, uint32_t width = 2) {
     v.dimension = width;
     return v;
 }
-inline schema_ptr small_schema() {
+inline schema_ptr small_schema(bool packet_counts = false) {
     schema_ptr s(ktag_feature_schema_create("fuzz.inference", 1), ktag_feature_schema_destroy);
     require(bool(s));
     auto d = descriptor("fuzz.vector");
     require(ktag_feature_schema_add(s.get(), &d) == KTAG_SUCCESS);
+    if (packet_counts) {
+        for (const char *id : {"traffic.send.packet_count", "traffic.receive.packet_count"}) {
+            d = descriptor(id, 1);
+            require(ktag_feature_schema_add(s.get(), &d) == KTAG_SUCCESS);
+        }
+    }
     require(ktag_feature_schema_freeze(s.get()) == KTAG_SUCCESS);
     return s;
 }

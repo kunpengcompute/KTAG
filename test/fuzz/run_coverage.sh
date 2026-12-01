@@ -4,9 +4,11 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 BUILD="$ROOT/test/fuzz/build"
 RUNS="${1:-10000}"
-[[ "$RUNS" =~ ^[0-9]+$ ]] && (( RUNS >= 224 )) || { echo 'runs must be >= 224 (seed corpus size)' >&2; exit 2; }
+[[ "$RUNS" =~ ^[0-9]+$ ]] && (( RUNS > 0 )) || { echo 'runs must be a positive integer' >&2; exit 2; }
 for tool in llvm-profdata llvm-cov python3; do command -v "$tool" >/dev/null; done
 [[ -x "$BUILD/ktag_fuzzer" ]] || { echo 'Run make -C test/build fuzz first' >&2; exit 2; }
+SEEDS=$(find "$BUILD/assets/corpus" -maxdepth 1 -type f | wc -l)
+(( RUNS >= SEEDS )) || { echo "runs must be >= $SEEDS to execute the entire seed corpus" >&2; exit 2; }
 mkdir -p "$ROOT/test/fuzz/results"
 RUN_DIR="$(mktemp -d "$ROOT/test/fuzz/results/public-api-${RUNS}-XXXXXX")"
 mkdir -p "$RUN_DIR/profiles" "$RUN_DIR/corpus" "$RUN_DIR/artifacts"

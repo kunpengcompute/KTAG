@@ -64,7 +64,7 @@ message(STATUS "Found ONNX Runtime: ${ONNX_RUNTIME_LIBRARY}")
 
 # 构建LibFuzzer目标
 add_executable(ktag_fuzzer ktag_fuzzer.cpp fuzz_api.cpp fuzz_provider.cpp
-    fuzz_inference.cpp fuzz_packets.cpp "${FUZZ_ASSETS}/fixture_model.h")
+    fuzz_inference.cpp fuzz_packets.cpp fuzz_packet_builder.cpp "${FUZZ_ASSETS}/fixture_model.h")
 add_dependencies(ktag_fuzzer fuzz_bad_abi fuzz_no_entry fuzz_create_fail)
 target_compile_definitions(ktag_fuzzer PRIVATE
     KTAG_FUZZ_FEATURE_PLUGIN="${CMAKE_SOURCE_DIR}/../../output/plugins/libktag_traffic_features.so"

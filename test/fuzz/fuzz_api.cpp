@@ -167,7 +167,54 @@ void capture(input in) {
     require(ktag_capture_next(context, &packet) == KTAG_STATUS_END_OF_STREAM);
     ktag_capture_interrupt(context);
     ktag_capture_close(context);
+    // Keep an owned packet alive after capture close: the pool must defer deletion.
+    config.packet_mode = KTAG_CAPTURE_PACKET_OWNED;
+    config.packet_buffer_capacity = 1;
+    context = ktag_capture_open(&config);
+    require(context != nullptr);
+    require(ktag_capture_next(context, &packet) == KTAG_SUCCESS);
+    require(ktag_capture_next(context, &packet) == KTAG_ERROR_INVALID_STATE);
+    auto another = header<ktag_packet>();
+    ktag_packet_init(&another);
+    require(ktag_capture_next(context, &another) == KTAG_ERROR_CAPACITY);
+    ktag_packet copy = packet;
+    require(ktag_packet_retain(&copy) == KTAG_SUCCESS);
+    ktag_capture_close(context);
+    require(copy.captured_length == bytes.size());
+    if (!bytes.empty()) require(std::memcmp(copy.data, bytes.data(), bytes.size()) == 0);
+    ktag_packet_release(&packet);
+    ktag_packet_release(&copy);
+    // Exercise independent configuration checks without touching any live NIC.
+    for (unsigned field = 0; field < 8; ++field) {
+        auto bad = config;
+        switch (field) {
+        case 0: bad.struct_size = 0; break;
+        case 1: bad.api_version++; break;
+        case 2: bad.source = ""; break;
+        case 3: bad.source_type = static_cast<ktag_capture_source_type>(0); break;
+        case 4: bad.packet_mode = static_cast<ktag_capture_packet_mode>(3); break;
+        case 5: bad.snapshot_length = UINT32_MAX; break;
+        case 6: bad.read_timeout_ms = UINT32_MAX; break;
+        case 7: bad.live_buffer_size = UINT32_MAX; break;
+        }
+        require(ktag_capture_open(&bad) == nullptr);
+    }
+    require(ktag_packet_retain(&another) != KTAG_SUCCESS);
+    (void)ktag_capture_get_link_type(nullptr);
+    ktag_capture_interrupt(nullptr);
+    ktag_capture_close(nullptr);
     require(unlink(path) == 0);
+    config.api_version = KTAG_API_VERSION;
+    require(ktag_capture_open(&config) == nullptr); // offline file no longer exists
+    // Linux interface names cannot reach this length; exercise live-open failure
+    // without opening a real device or changing its configuration.
+    auto missing_interface = header<ktag_capture_config>();
+    missing_interface.source_type = KTAG_CAPTURE_SOURCE_LIVE_INTERFACE;
+    missing_interface.source = "ktag-fuzz-nonexistent-interface";
+    missing_interface.snapshot_length = 64;
+    missing_interface.read_timeout_ms = 1;
+    missing_interface.live_buffer_size = 4096;
+    require(ktag_capture_open(&missing_interface) == nullptr);
     config.api_version++;
     require(ktag_capture_open(&config) == nullptr);
     (void)ktag_capture_next(nullptr, &packet);
