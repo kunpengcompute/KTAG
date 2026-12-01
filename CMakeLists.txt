@@ -1,6 +1,26 @@
 cmake_minimum_required(VERSION 3.16.3)
 project(KTAG_APPID LANGUAGES C CXX ASM)
 
+option(KTAG_BUILD_FUZZING "Instrument product libraries for the public API fuzzer" OFF)
+if(KTAG_BUILD_FUZZING)
+    if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        message(FATAL_ERROR "KTAG_BUILD_FUZZING requires Clang for both C and C++")
+    endif()
+    if(ENABLE_TEST_COVERAGE)
+        message(FATAL_ERROR "Fuzzing uses LLVM coverage; disable ENABLE_TEST_COVERAGE")
+    endif()
+    set(KTAG_ENABLE_PERF_PROFILING ON CACHE BOOL "Keep fuzz symbols" FORCE)
+    set(KTAG_BUILD_TOOLS OFF CACHE BOOL "Fuzz builds contain product libraries only" FORCE)
+    set(KTAG_BUILD_EXAMPLES OFF CACHE BOOL "Fuzz builds contain product libraries only" FORCE)
+    add_compile_options(-fsanitize=fuzzer-no-link,address
+        -fprofile-instr-generate=ktag-%p-%m.profraw -fcoverage-mapping
+        -g -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address -fprofile-instr-generate=ktag-%p-%m.profraw)
+    # libFuzzer retains DSO counter addresses. Keep mappings alive across
+    # plugin_load/unload tests; provider/registry resources are still destroyed.
+    add_link_options(-Wl,-z,nodelete)
+endif()
+
 # ----------------------------------------------------------------------------
 # inclue required cmake files:
 # ----------------------------------------------------------------------------
