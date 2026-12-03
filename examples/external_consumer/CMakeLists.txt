@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.16.3)
 project(KTAGExternalConsumer LANGUAGES C)
 
+# This standalone example must also omit runtime library search paths.
+set(CMAKE_SKIP_RPATH TRUE)
+
 find_package(KTAG CONFIG REQUIRED)
 
 # Reuse the same source as the in-tree example, but resolve every dependency

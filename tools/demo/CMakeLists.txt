@@ -12,9 +12,6 @@ endif()
 if(NOT YAML_CPP_LIB)
     find_library(YAML_CPP_LIB NAMES yaml-cpp REQUIRED)
 endif()
-get_filename_component(
-    KTAG_DEMO_YAML_CPP_LIB_DIR "${YAML_CPP_LIB}" DIRECTORY
-)
 
 # 可执行文件
 add_executable(
@@ -91,8 +88,6 @@ set_target_properties(ktag_example_feature_plugin PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     LIBRARY_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/output/plugins"
-    BUILD_RPATH "$ORIGIN/.."
-    INSTALL_RPATH "$ORIGIN/.."
 )
 add_dependencies(ktag_demo ktag_example_feature_plugin)
 add_dependencies(ktag_demo ktag_traffic_features)
@@ -110,8 +105,6 @@ if(ENABLE_BUILD_LIB)
             C_STANDARD 11
             C_STANDARD_REQUIRED ON
             LIBRARY_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/output/plugins"
-            BUILD_RPATH "$ORIGIN/.."
-            INSTALL_RPATH "$ORIGIN/.."
         )
     endfunction()
 
@@ -144,8 +137,6 @@ add_custom_command(TARGET ktag_demo POST_BUILD
 set_target_properties(ktag_demo PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON
-    BUILD_RPATH "$ORIGIN;${KTAG_DEMO_YAML_CPP_LIB_DIR}"
-    INSTALL_RPATH "$ORIGIN/../${KTAG_INSTALL_LIBDIR};${KTAG_DEMO_YAML_CPP_LIB_DIR}"
 )
 
 install(TARGETS ktag_example_feature_plugin

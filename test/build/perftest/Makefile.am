@@ -6,7 +6,9 @@ GMOCK_DIR = ../../googletest-release-1.8.0/googlemock
 KTAG_APPID_modules_DIR = ../../..
 TEST_modules_DIR = ../../
 KTAG_APPID_OUTPUT_DIR := $(abspath $(KTAG_APPID_modules_DIR)/output)
-ONNXRUNTIME_LIB_DIR := $(abspath $(KTAG_APPID_modules_DIR)/util/onnxruntime-linux-aarch64-1.22.0/lib)
+ONNXRUNTIME_LIB_DIR := $(if $(ONNXRUNTIME_HOME),$(ONNXRUNTIME_HOME)/lib,$(abspath $(KTAG_APPID_modules_DIR)/util/onnxruntime-linux-aarch64-1.22.0/lib))
+# A separately invoked test build/run cannot inherit exports from build.sh.
+KTAG_TEST_LIBRARY_PATH := $(KTAG_APPID_OUTPUT_DIR):$(KTAG_APPID_OUTPUT_DIR)/plugins:$(ONNXRUNTIME_LIB_DIR):/usr/local/lib64$(if $(LD_LIBRARY_PATH),:$(LD_LIBRARY_PATH))
 
 # Header files path
 KTAG_APPID_DIR += -I $(GTEST_DIR)/include/
@@ -85,7 +87,7 @@ run:
 		(echo "missing $(KTAG_APPID_OUTPUT_DIR)/libktag_appidlib.so; run 'sh build.sh -lib' from the repository root"; exit 1)
 	@test -f "$(KTAG_APPID_OUTPUT_DIR)/libktag_feature.so" || \
 		(echo "missing $(KTAG_APPID_OUTPUT_DIR)/libktag_feature.so; rebuild phase-8 libraries"; exit 1)
-	env LD_LIBRARY_PATH=$(KTAG_APPID_OUTPUT_DIR):$(ONNXRUNTIME_LIB_DIR):/usr/local/lib64:$$LD_LIBRARY_PATH ../../gtest-parallel/gtest-parallel ./ktag_appid_perftest --gtest_filter=$(FILTER)
+	env LD_LIBRARY_PATH="$(KTAG_TEST_LIBRARY_PATH)" ../../gtest-parallel/gtest-parallel ./ktag_appid_perftest --gtest_filter=$(FILTER)
 rrun:
 	env LD_LIBRARY_PATH=/usr/local/ksl/lib/:$$LD_LIBRARY_PATH ../../gtest-parallel/gtest-parallel ./ktag_appid_perftest --gtest_filter=$(FILTER)
 
@@ -132,10 +134,10 @@ objs : $(OBJS)
 #----------------------------------------------
 $(PROGRAM) : $(OBJS)
 ifeq ($(strip $(SRCEXTS)), .c)  # C file
-	$(CC)  -o $(PROGRAM)  $(OBJS) $(LD_LIBRARIES)
+	env LD_LIBRARY_PATH="$(KTAG_TEST_LIBRARY_PATH)" $(CC)  -o $(PROGRAM)  $(OBJS) $(LD_LIBRARIES)
 else                            # C++ file
 	@echo Linking $@
-	$(SILENCE) $(CXX)  -o $(PROGRAM)  $(OBJS) $(LD_LIBRARIES)
+	$(SILENCE) env LD_LIBRARY_PATH="$(KTAG_TEST_LIBRARY_PATH)" $(CXX)  -o $(PROGRAM)  $(OBJS) $(LD_LIBRARIES)
 endif
 
 # Include the header dependence list file
