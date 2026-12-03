@@ -29,7 +29,7 @@ DPDK 七个接口单列为环境依赖项。此目标不会初始化 EAL、绑�
 Linux/AArch64 环境需要配套的 Clang、compiler-rt、llvm-profdata、llvm-cov（建议同一套 LLVM 17），以及 Python 3、CMake、libpcap、yaml-cpp、项目 ONNX Runtime。测试资产只用 Python 标准库生成，无须安装 Python onnx/onnxruntime 包。
 
 ```bash
-cd /home/s00951452/KTAG-1130/test/build
+cd /home/KTAG
 make fuzz
 ```
 
@@ -44,7 +44,7 @@ ONNX 夹具是 IR 8/opset 13 的 ArgMax + Softmax，输入为 [N,2]。驱动通�
 ## 运行与覆盖率
 
 ```bash
-cd /home/s00951452/KTAG-1130
+cd /home/KTAG
 bash test/fuzz/run_coverage.sh 10000
 ```
 
