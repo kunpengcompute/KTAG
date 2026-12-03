@@ -11,6 +11,10 @@ LIB_ROOT_PATH=$(cd "$(dirname "${0}")"; pwd -P)
 source ${LIB_ROOT_PATH}/function.sh
 OBJ_DIR=${LIB_ROOT_PATH}/build
 OUTPUT_DIR=${LIB_ROOT_PATH}/output
+# Native linking and post-build dependency checks need these paths without RPATH.
+KTAG_BUILD_LIBRARY_PATH="${OUTPUT_DIR}:${OUTPUT_DIR}/plugins:${ONNXRUNTIME_HOME:-${LIB_ROOT_PATH}/util/onnxruntime-linux-aarch64-1.22.0}/lib:/usr/local/lib64"
+export LD_LIBRARY_PATH="${KTAG_BUILD_LIBRARY_PATH}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+
 INSTALL_LIB_PATH=/usr/local/lib/KTAG_APPID/
 INSTALL_INCLUDE_PATH=/usr/local/include/KTAG_APPID/
 DEBPACK_ROOT_PATH=${LIB_ROOT_PATH}/package/debpack

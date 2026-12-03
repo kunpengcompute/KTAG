@@ -16,6 +16,9 @@ GTEST_DOWNLOAD_DIR = $(ROOT_DIR)/test/gtest-download
 GOOGLE_TEST_DIR = $(ROOT_DIR)/test/googletest-release-1.8.0
 KTAG_APPID_OBJ_DIR = $(ROOT_DIR)/build
 KTAG_APPID_OUTPUT_DIR = $(ROOT_DIR)/output
+ONNXRUNTIME_LIB_DIR := $(if $(ONNXRUNTIME_HOME),$(ONNXRUNTIME_HOME)/lib,$(ROOT_DIR)/util/onnxruntime-linux-aarch64-1.22.0/lib)
+# Scope the dependency paths to source builds; keep installed/RPM test paths unchanged.
+KTAG_BUILD_LIBRARY_PATH := $(KTAG_APPID_OUTPUT_DIR):$(KTAG_APPID_OUTPUT_DIR)/plugins:$(ONNXRUNTIME_LIB_DIR):/usr/local/lib64$(if $(LD_LIBRARY_PATH),:$(LD_LIBRARY_PATH))
 FUZZ_SOURCE_DIR = $(ROOT_DIR)/test/fuzz
 FUZZ_BUILD_DIR = $(FUZZ_SOURCE_DIR)/build
 REDEF_FILE = $(PWD)/../common/include/*_redefine.h
@@ -183,7 +186,7 @@ endif
 		-DENABLE_BUILD_LIB=ON \
 		-DKTAG_ENABLE_HIDDEN_VISIBILITY=OFF \
 		$(WITH_OMP) $(WITH_COVER) $(WITH_ASAN) $(IPP_2021);\
-	make -C $(KTAG_APPID_OBJ_DIR)/ -j16
+	env LD_LIBRARY_PATH="$(KTAG_BUILD_LIBRARY_PATH)" make -C $(KTAG_APPID_OBJ_DIR)/ -j16
 
 arm: KTAG_APPIDlib
 	make test

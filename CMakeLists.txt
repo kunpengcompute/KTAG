@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.16.3)
 project(KTAG_APPID LANGUAGES C CXX ASM)
 
+# Do not embed runtime library search paths in build or install artifacts.
+set(CMAKE_SKIP_RPATH TRUE)
+
 option(KTAG_BUILD_FUZZING "Instrument product libraries for the public API fuzzer" OFF)
 if(KTAG_BUILD_FUZZING)
     if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")

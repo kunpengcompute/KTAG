@@ -28,8 +28,6 @@ target_include_directories(ktag_capture
 )
 set_target_properties(ktag_capture PROPERTIES
     EXPORT_NAME capture
-    BUILD_RPATH "$ORIGIN"
-    INSTALL_RPATH "$ORIGIN"
 )
 
 # ============= Optional DPDK live capture backend =============
@@ -87,8 +85,6 @@ if(KTAG_ENABLE_DPDK)
 
     set_target_properties(ktag_capture_dpdk PROPERTIES
         EXPORT_NAME capture_dpdk
-        BUILD_RPATH "$ORIGIN;${DPDK_LIBRARY_DIRS}"
-        INSTALL_RPATH "$ORIGIN;${DPDK_LIBRARY_DIRS}"
     )
 
     install(TARGETS ktag_capture_dpdk
@@ -180,8 +176,6 @@ target_include_directories(ktag_feature
 )
 set_target_properties(ktag_feature PROPERTIES
     EXPORT_NAME feature
-    BUILD_RPATH "$ORIGIN"
-    INSTALL_RPATH "$ORIGIN"
 )
 
 # ============= Schema-aware inference layer =============
@@ -215,8 +209,6 @@ set_target_properties(ktag_inference PROPERTIES
     EXPORT_NAME inference
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON
-    BUILD_RPATH "$ORIGIN;${YAML_CPP_LIB_DIR};${ONNXRUNTIME_LIB_DIR}"
-    INSTALL_RPATH "$ORIGIN;${YAML_CPP_LIB_DIR};${ONNXRUNTIME_LIB_DIR}"
 )
 
 # ============= Product and component version queries =============
@@ -232,8 +224,6 @@ if(ENABLE_BUILD_LIB)
     set_target_properties(ktag_appidlib PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
-        BUILD_RPATH "$ORIGIN"
-        INSTALL_RPATH "$ORIGIN"
     )
     install(TARGETS ktag_appidlib
             LIBRARY DESTINATION "${KTAG_INSTALL_LIBDIR}"

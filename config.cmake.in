@@ -7,11 +7,6 @@ KTAG_APPID_OPTION(BUILD_SHARED_LIBS            "Build shared libraries (.dll/.so
 
 KTAG_APPID_OPTION(OPTIMIZE            "HS OPTIMIZE"  TRUE)
 
-# Keep runtime search paths in build artifacts. The demo and inference library
-# are executed directly from output/, and the latter depends on yaml-cpp and
-# ONNX Runtime installed outside the system loader's default search paths.
-set(CMAKE_SKIP_RPATH FALSE)
-
 #---------------------------------------------------------------------
 # config build option
 #--------------------------------------------------------------------------

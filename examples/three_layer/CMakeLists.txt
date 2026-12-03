@@ -16,8 +16,6 @@ target_link_libraries(ktag_three_layer_example PRIVATE
 set_target_properties(ktag_three_layer_example PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
-    BUILD_RPATH "$ORIGIN;$ORIGIN/plugins"
-    INSTALL_RPATH "$ORIGIN/../${KTAG_INSTALL_LIBDIR};$ORIGIN/../${KTAG_INSTALL_LIBDIR}/plugins"
 )
 
 install(TARGETS ktag_three_layer_example

@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.16.3)
 project(ktag_fuzz_test LANGUAGES C CXX)
 
+# This standalone project must also omit runtime library search paths.
+set(CMAKE_SKIP_RPATH TRUE)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -95,9 +98,5 @@ target_link_libraries(ktag_fuzzer PRIVATE
     ${ONNX_RUNTIME_LIBRARY}
     ${YAML_CPP_LIB}
     ${CMAKE_DL_LIBS}
-)
-get_filename_component(KTAG_OUTPUT_DIR ${KTAG_FEATURE_LIBRARY} DIRECTORY)
-set_target_properties(ktag_fuzzer PROPERTIES
-    BUILD_RPATH "${KTAG_OUTPUT_DIR};${ONNX_RUNTIME_LIB_DIR};${YAML_CPP_LIB_DIR}"
 )
 message(STATUS "Building LibFuzzer test")
