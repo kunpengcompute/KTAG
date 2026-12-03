@@ -2,6 +2,8 @@
 
 ## 最新消息
 
+\[2026-12-30\]: 本版本提供VPN/应用代理分类和用户自定义特征能力。
+
 \[2026-09-30\]: 增加 Capture、Feature、Inference 三层公共 API、IPv4/IPv6 双栈 Schema Pipeline 和代理 Feature Plugin。
 
 \[2026-06-30\]: 项目更名为 KTAG。
@@ -29,7 +31,7 @@ KTAG（Kunpeng TAG，鲲鹏流量分类库）是鲲鹏数据分析开发套件�
 
 项目目录结构如下：
 
-```
+```text
 |—— cmake                                                     # 工程编译配置
 |—— docs                                                      # 文档资料
 │   └── zh                                                    # 中文文档目录
@@ -80,7 +82,7 @@ KTAG当前适配的处理器和操作系统为鲲鹏920系列处理器，openEul
 | 软件名称| 版本 |
 | --- | --- |
 | GCC | 10.3.1 |
-| CMake | 3.22.0 |
+| CMake | 3.16.3 |
 | yaml-cpp | 0.8.0 |
 | onnxruntime| 1.22.0|
 
@@ -97,6 +99,8 @@ KTAG当前适配的处理器和操作系统为鲲鹏920系列处理器，openEul
 | [用户指南](docs/zh/user_guide.md#用户指南) | 提供配置文件、Schema 契约、训练评估、推理模式、支持边界和常见问题的完整使用说明。 |
 | [API参考](docs/zh/api_reference.md) | 提供 Capture、Feature、Inference 三层接口、插件 ABI 和旧接口兼容说明。 |
 | [版本说明书](docs/zh/release_notes.md#版本说明书) | 提供了版本更新说明。 |
+| [示例说明](examples/README.md) | 提供三层API、自定义Provider、动态插件和仓外CMake集成示例。 |
+| [工具说明](tools/README.md) | 提供命令行工具、数据处理和模型包工具的使用入口。 |
 
 ## 贡献声明
 

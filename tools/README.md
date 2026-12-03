@@ -40,14 +40,16 @@ output/ktag_demo -r tools/demo/proxy_config.yaml \
 sh /opt/KTAG/build.sh
 ```
 
-生成的文件如下：
+默认构建的主要产物及用途见《[安装指南](../docs/zh/installation_guide.md#基础验证)》。加上Demo的Python辅助脚本，常用文件如下。
 
 ```text
 /opt/KTAG/output/libktag_capture.so
 /opt/KTAG/output/libktag_feature.so
 /opt/KTAG/output/libktag_inference.so
 /opt/KTAG/output/ktag_demo
+/opt/KTAG/output/ktag_three_layer_example
 /opt/KTAG/output/plugins/libktag_example_feature_plugin.so
+/opt/KTAG/output/plugins/libktag_traffic_features.so
 /opt/KTAG/output/plugins/libktag_proxy_features.so
 /opt/KTAG/output/python/training.py
 /opt/KTAG/output/python/evaluation.py

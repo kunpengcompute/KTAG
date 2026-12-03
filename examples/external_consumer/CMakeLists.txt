@@ -6,6 +6,7 @@ find_package(KTAG CONFIG REQUIRED)
 # Reuse the same source as the in-tree example, but resolve every dependency
 # exclusively through the installed KTAG package. This target deliberately has
 # no access to repository include directories or build-tree library targets.
+# The example uses four public targets: three layers plus Traffic features.
 add_executable(
     ktag_external_consumer
     "${CMAKE_CURRENT_LIST_DIR}/../three_layer/three_layer_example.c"

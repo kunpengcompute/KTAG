@@ -209,7 +209,15 @@ rrperf:
 rrun: rrfunc rrperf
 
 fuzz:
-	$(MAKE) KTAG_APPIDlib cover=asan
+	sh $(ROOT_DIR)/build.sh util
+	cmake -S $(ROOT_DIR) -B $(FUZZ_SOURCE_DIR)/product-build \
+		-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+		-DKTAG_APPID_VERSION_INFO=$(KTAG_APPID_INFO_VERSION) \
+		-DKTAG_APPID_PRODUCT_VERSION:STRING=$(KTAG_APPID_INFO_PRODUCT_VERSION) \
+		-DKTAG_BUILD_FUZZING=ON -DENABLE_TEST_COVERAGE=OFF \
+		-DENABLE_BUILD_LIB=ON -DKTAG_ENABLE_HIDDEN_VISIBILITY=OFF \
+		-DKTAG_BUILD_FEATURE_PLUGINS=ON -DKTAG_BUILD_PROXY_FEATURES=ON
+	cmake --build $(FUZZ_SOURCE_DIR)/product-build --parallel 16
 	cmake -S $(FUZZ_SOURCE_DIR) -B $(FUZZ_BUILD_DIR) \
 		-DCMAKE_C_COMPILER=clang \
 		-DCMAKE_CXX_COMPILER=clang++
@@ -218,7 +226,7 @@ fuzz:
 rfuzz:
 	@test -x "$(FUZZ_BUILD_DIR)/ktag_fuzzer" || \
 		(echo "missing fuzz binary; run 'make fuzz' first"; exit 1)
-	env KTAG_FUZZ_MODEL_PACKAGE="$(fuzzmodel)" \
+	env -u LLVM_PROFILE_FILE \
 		LD_LIBRARY_PATH=$(KTAG_APPID_OUTPUT_DIR):$(ROOT_DIR)/util/onnxruntime-linux-aarch64-1.22.0/lib:$$LD_LIBRARY_PATH \
 		$(FUZZ_BUILD_DIR)/ktag_fuzzer \
 		$(if $(fuzzcount),-runs=$(fuzzcount),) $(fuzzargs)
