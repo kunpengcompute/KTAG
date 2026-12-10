@@ -36,7 +36,6 @@ KTAG（Kunpeng TAG，鲲鹏流量分类库）是鲲鹏数据分析开发套件�
 |—— docs                                                      # 文档资料
 │   └── zh                                                    # 中文文档目录
 │       ├── release_notes.md                                  # 版本说明书
-│       ├── ub_user_guide                                     # UB使用手册
 │       ├── installation_guide.md                             # 安装指南
 │       ├── quick_start.md                                    # 快速入门
 │       ├── user_guide.md                                     # 用户指南

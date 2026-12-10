@@ -194,7 +194,7 @@ cmake --build /opt/KTAG/build
 | KTAG_ENABLE_DPDK | OFF | 构建 / 不构建DPDK收包后端；脚本通过 dpdk 参数启用 |
 | KTAG_ENABLE_DPDK_UB | OFF | 启用 / 不启用UB分布式传输；与DPDK收包开关独立 |
 
-Traffic插件负责通用流量特征，Proxy插件增加代理特征。三层公共库分别承担采集、特征提取和推理，见《[用户指南](user_guide.md#ktag-简介)》。UB启用方式见《[DPDK/UB使用指导](ub_user_guide.md)》。
+Traffic插件负责通用流量特征，Proxy插件增加代理特征。三层公共库分别承担采集、特征提取和推理，见《[用户指南](user_guide.md#ktag-简介)》。
 
 # 安装后配置与验证
 
