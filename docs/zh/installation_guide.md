@@ -164,6 +164,12 @@ bash /opt/KTAG/build.sh
 | deb | 清理、构建并调用仓库的deb打包流程 |
 | util | 创建构建、输出目录 |
 
+如果之后需要使用demo功能，需要执行以下命令添加依赖路径。
+
+```bash
+export LD_LIBRARY_PATH=/opt/KTAG/output:/opt/KTAG/output/plugins:$LD_LIBRARY_PATH
+```
+
 ### 自定义构建选项
 
 如需调整构建选项，先完成上面的脚本构建，再复用同一构建目录（保留脚本从 `/opt/KTAG/dependence.xml` 传入的版本等元数据）。
