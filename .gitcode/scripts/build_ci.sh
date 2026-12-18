@@ -8,7 +8,7 @@ ls
 
 mkdir util
 cd util
-wget --no-check-certificate https://buildtools.obs.cn-north-4.myhuaweicloud.com/yaml-cpp-0.8.0.zip
+wget https://buildtools.obs.cn-north-4.myhuaweicloud.com/yaml-cpp-0.8.0.zip
 unzip yaml-cpp-0.8.0.zip
 cd yaml-cpp-0.8.0
 mkdir -p build
@@ -20,7 +20,7 @@ make install
 
 cd ..
 cd ..
-wget --no-check-certificate https://buildtools.obs.cn-north-4.myhuaweicloud.com/onnxruntime-linux-aarch64-1.22.0.tgz
+wget https://buildtools.obs.cn-north-4.myhuaweicloud.com/onnxruntime-linux-aarch64-1.22.0.tgz
 tar -xzf onnxruntime-linux-aarch64-1.22.0.tgz
 export ONNXRUNTIME_HOME=$(pwd)/onnxruntime-linux-aarch64-1.22.0
 echo $ONNXRUNTIME_HOME
