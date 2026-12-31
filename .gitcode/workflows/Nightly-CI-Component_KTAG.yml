@@ -1,0 +1,33 @@
+name: Nightly-CI-Component_KTAG
+
+on:
+  workflow_dispatch: # 手动执行
+  schedule:
+    - cron: '0 5 * * *'
+
+concurrency:
+  enable: true
+  max: 1
+  exceed-action: QUEUE
+
+stages:
+  # 构建
+  stage_build:
+    name: Build_master
+    select: selected_by_default
+    jobs:
+      Build:
+        name: Build
+        uses: .gitcode/workflows/nightly_build_job.yml
+  # 测试
+  stage_test:
+    name: test
+    select: selected_by_default
+    jobs:
+      test:
+        name: ut
+        uses: .gitcode/workflows/nightly_smoke.yml
+        secrets:
+          TEST_DPI_ARM_USER: ${{ secrets.TEST_DPI_ARM_USER }}
+          TEST_DPI_ARM_PWD: ${{ secrets.TEST_DPI_ARM_PWD }}
+          TEST_DPI_ARM_IP: ${{ secrets.TEST_DPI_ARM_IP }}
